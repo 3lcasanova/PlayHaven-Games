@@ -52,8 +52,10 @@ workflows:
       - name: Create the project
         script: |
           brew install xcodegen
-          sed -i '' "s/CURRENT_PROJECT_VERSION: \"[0-9]*\"/CURRENT_PROJECT_VERSION: \"$BUILD_NUMBER\"/" project.yml
+          sed -i '' "s/CURRENT_PROJECT_VERSION: \"[0-9]*\"/CURRENT_PROJECT_VERSION: \"$(date -u +%y%m%d%H%M)\"/" project.yml
           xcodegen generate
+          NUM=$(date -u +%y%m%d%H%M)
+          for P in Config/*/Info.plist; do /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NUM" "$P"; done
       - *signing_script
       - name: Build the IPA
         script: |
@@ -76,15 +78,17 @@ workflows:
       groups:
         - casa_live
       vars:
-        APPLE_PLATFORM: TV_OS
+        APPLE_PLATFORM: IOS
         PROFILE_TYPE: TVOS_APP_STORE
         BUNDLE_IDS: "com.casanova.CasaPlay com.casanova.CasaPlay.TopShelf"
     scripts:
       - name: Create the project (with Top Shelf)
         script: |
           brew install xcodegen
-          sed -i '' "s/CURRENT_PROJECT_VERSION: \"[0-9]*\"/CURRENT_PROJECT_VERSION: \"$BUILD_NUMBER\"/" project.yml
+          sed -i '' "s/CURRENT_PROJECT_VERSION: \"[0-9]*\"/CURRENT_PROJECT_VERSION: \"$(date -u +%y%m%d%H%M)\"/" project.yml
           xcodegen generate --spec project-topshelf.yml
+          NUM=$(date -u +%y%m%d%H%M)
+          for P in Config/*/Info.plist; do /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NUM" "$P"; done
       - *signing_script
       - name: Build the IPA
         script: |

@@ -183,7 +183,7 @@ public enum SampleData {
 
     5
     00:00:21,000 --> 00:00:24,000
-    These subtitles are a CasaPlay demo.
+    These subtitles are a PlayHaven demo.
 
     6
     00:00:25,000 --> 00:00:29,000

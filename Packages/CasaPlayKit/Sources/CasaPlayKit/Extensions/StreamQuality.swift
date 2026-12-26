@@ -179,7 +179,7 @@ public enum QualityMode: String, Codable, CaseIterable, Sendable {
     public var explanation: String {
         switch self {
         case .preferUHD: return "Verified 2160p streams first, then 1080p and anything else that plays."
-        case .uhdOnly: return "Only streams CasaPlay has checked and confirmed as 2160p."
+        case .uhdOnly: return "Only streams PlayHaven has checked and confirmed as 2160p."
         case .allowFHDFallback: return "Verified 2160p first, then 1080p. Lower resolutions are hidden."
         case .fhdOnly: return "Only 1080p streams. 4K and lower resolutions are hidden."
         case .hd720Only: return "Only 720p streams. Uses less data than 1080p or 4K."

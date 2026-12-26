@@ -54,6 +54,8 @@ workflows:
           brew install xcodegen
           sed -i '' "s/CURRENT_PROJECT_VERSION: \"[0-9]*\"/CURRENT_PROJECT_VERSION: \"$(date -u +%y%m%d%H%M)\"/" project.yml
           xcodegen generate
+          NUM=$(date -u +%y%m%d%H%M)
+          for P in Config/*/Info.plist; do /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NUM" "$P"; done
       - *signing_script
       - name: Build the IPA
         script: |
@@ -85,6 +87,8 @@ workflows:
           brew install xcodegen
           sed -i '' "s/CURRENT_PROJECT_VERSION: \"[0-9]*\"/CURRENT_PROJECT_VERSION: \"$(date -u +%y%m%d%H%M)\"/" project.yml
           xcodegen generate --spec project-topshelf.yml
+          NUM=$(date -u +%y%m%d%H%M)
+          for P in Config/*/Info.plist; do /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NUM" "$P"; done
       - *signing_script
       - name: Build the IPA
         script: |

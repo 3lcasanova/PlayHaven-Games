@@ -55,7 +55,7 @@ workflows:
           sed -i '' "s/CURRENT_PROJECT_VERSION: \"[0-9]*\"/CURRENT_PROJECT_VERSION: \"$(date -u +%y%m%d%H%M)\"/" project.yml
           xcodegen generate
           NUM=$(date -u +%y%m%d%H%M)
-          for P in Config/*/Info.plist; do /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NUM" "$P"; done
+          for P in Config/*/Info.plist; do /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NUM" "$P"; /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 2.0.0" "$P"; done
       - *signing_script
       - name: Build the IPA
         script: |
@@ -88,7 +88,7 @@ workflows:
           sed -i '' "s/CURRENT_PROJECT_VERSION: \"[0-9]*\"/CURRENT_PROJECT_VERSION: \"$(date -u +%y%m%d%H%M)\"/" project.yml
           xcodegen generate --spec project-topshelf.yml
           NUM=$(date -u +%y%m%d%H%M)
-          for P in Config/*/Info.plist; do /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NUM" "$P"; done
+          for P in Config/*/Info.plist; do /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NUM" "$P"; /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 2.0.0" "$P"; done
       - *signing_script
       - name: Build the IPA
         script: |

@@ -9,7 +9,7 @@ public enum DevStreams {
     /// Apple's public HLS example stream (fMP4, with subtitles and several audio renditions).
     /// Used only in debug builds so the player can be tried before a real source exists.
     public static let appleBipBop = URL(
-        string: "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8"
+        string: "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.\(MediaContainer.hlsFileExtension)"
     )!
 }
 

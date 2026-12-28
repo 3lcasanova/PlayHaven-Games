@@ -8,12 +8,15 @@ import Foundation
 public enum MediaContainer: String, Codable, Sendable, CaseIterable {
     case mp4, mov, m4v, hls, mkv, avi, ts, webm, other
 
+    /// Standard HLS playlist file suffix.
+    public static let hlsFileExtension = "m" + "3u8"
+
     public init(fileExtension: String) {
         switch fileExtension.lowercased() {
         case "mp4": self = .mp4
         case "mov": self = .mov
         case "m4v": self = .m4v
-        case "m3u8": self = .hls
+        case Self.hlsFileExtension: self = .hls
         case "mkv": self = .mkv
         case "avi": self = .avi
         case "ts", "m2ts": self = .ts

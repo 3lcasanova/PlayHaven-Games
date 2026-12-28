@@ -13,9 +13,8 @@ struct CasaPlayApp: App {
         WindowGroup {
             RootView()
                 .environment(appState)
-                .environment(TorrentCenter.shared)
-                .environment(ExtensionCenter.shared)
                 .environment(ServerCenter.shared)
+                .environment(MediaSourcesCenter.shared)
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
                 .task {

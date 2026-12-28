@@ -6,8 +6,6 @@ import CasaPlayKit
 /// Apple TV and iPhone use tabs. iPad uses a sidebar that can fold into tabs along the top (a plain sidebar before iPadOS 18).
 struct RootView: View {
     @Environment(AppState.self) private var app
-    @Environment(TorrentCenter.self) private var torrents
-    @Environment(\.scenePhase) private var scenePhase
     #if !os(tvOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
     #endif
@@ -23,16 +21,7 @@ struct RootView: View {
             .fullScreenCover(item: $state.playing) { item in
                 PlayerScreen(item: item)
             }
-            .task { torrents.start() }
             .onOpenURL { app.handleDeepLink($0) }
-            .onChange(of: scenePhase) { _, phase in
-                // Apps can't keep peer connections open after suspension; save and close instead.
-                switch phase {
-                case .active: torrents.start()
-                case .background: torrents.suspend()
-                default: break
-                }
-            }
     }
 
     private var selection: Binding<AppSection> {
@@ -72,10 +61,9 @@ struct RootView: View {
             tvTab(.home)
             tvTab(.movies)
             tvTab(.series)
-            tvTab(.iptv)
+            tvTab(.streams)
             TabSection("More") {
-                tvTab(.extensions)
-                tvTab(.servers)
+                tvTab(.mediaSources)
                 tvTab(.profile)
             }
         }
@@ -127,9 +115,8 @@ struct RootView: View {
         case .home: HomeView()
         case .movies: LibraryView(mode: .movies)
         case .series: LibraryView(mode: .series)
-        case .iptv: LiveTVView()
-        case .extensions: ExtensionsView()
-        case .servers: ServersView()
+        case .streams: StreamsView()
+        case .mediaSources: MediaSourcesView()
         case .profile: ProfileView()
         }
     }
@@ -156,10 +143,9 @@ private struct AdaptiveTabs<Content: View>: View {
             tab(.home)
             tab(.movies)
             tab(.series)
-            tab(.iptv)
+            tab(.streams)
             TabSection("More") {
-                tab(.extensions)
-                tab(.servers)
+                tab(.mediaSources)
                 tab(.profile)
             }
             .customizationID("casaplay.more")

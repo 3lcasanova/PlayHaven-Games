@@ -1,6 +1,6 @@
 // CasaPlay · Designed by 𝐂𝓪sΔηⓞשα
 //
-// The premium look shared by Movies, Series and IPTV: big colourful category tiles across the top,
+// The premium look shared by Movies and Series: big colourful category tiles across the top,
 // and poster cards with an episode badge, a corner ribbon, a rating strip and a focus glow.
 
 import SwiftUI

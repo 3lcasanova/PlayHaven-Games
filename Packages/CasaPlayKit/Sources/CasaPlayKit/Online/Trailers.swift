@@ -1,8 +1,7 @@
 // CasaPlay · Designed by 𝐂𝓪sΔηⓞשα
 //
-// Trailers on YouTube. TMDB (see TMDBClient) and Cinemeta, the open catalogue that needs no key, both name a
-// trailer by its YouTube video ID. This file holds the checked form of such an ID, reading one out of a YouTube
-// web address, and the Cinemeta lookup used when TMDB has no trailer or there is no TMDB key.
+// Trailers on YouTube. TMDB (see TMDBClient) names a trailer by its YouTube video ID. This file holds the
+// checked form of such an ID and reads one out of a YouTube web address.
 //
 // Nothing is downloaded or run from these answers. A video ID is only accepted when it looks like one
 // (11 letters, digits, "-" or "_"), because it ends up inside a web address.
@@ -57,55 +56,5 @@ public enum YouTubeLink {
         }
         guard let id = candidate, isValidID(id) else { return nil }
         return id
-    }
-}
-
-// MARK: - Cinemeta (no key needed)
-
-public struct CinemetaTrailers: Sendable {
-    private static let base = URL(string: "https://v3-cinemeta.strem.io/meta")!
-    private let transport: HTTPTransport
-
-    public init(transport: HTTPTransport = URLSessionTransport()) {
-        self.transport = transport
-    }
-
-    /// The trailers Cinemeta lists for an IMDb title. Empty when it has none or the ID is not an IMDb ID.
-    public func trailers(imdbID: String, isSeries: Bool) async throws -> [Trailer] {
-        guard IMDb.isValidID(imdbID) else { return [] }
-        let url = Self.base
-            .appendingPathComponent(isSeries ? "series" : "movie")
-            .appendingPathComponent("\(imdbID).json")
-        var request = URLRequest(url: url, timeoutInterval: 15)
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        let response = try await transport.send(request)
-        guard (200..<300).contains(response.status) else { throw OnlineServiceError.badStatus(response.status) }
-        let meta = try JSONDecoder().decode(Answer.self, from: response.body).meta
-        var seen = Set<String>()
-        let fromTrailers = (meta?.trailers ?? [])
-            .filter { ($0.type ?? "Trailer").lowercased() == "trailer" }
-            .compactMap { $0.source.flatMap { Trailer(youTubeID: $0) } }
-        let fromStreams = (meta?.trailerStreams ?? [])
-            .compactMap { entry in entry.ytId.flatMap { Trailer(youTubeID: $0, name: entry.title ?? "Trailer") } }
-        return (fromTrailers + fromStreams).filter { seen.insert($0.youTubeID).inserted }
-    }
-
-    private struct Answer: Decodable {
-        let meta: Meta?
-    }
-
-    private struct Meta: Decodable {
-        let trailers: [Entry]?
-        let trailerStreams: [StreamEntry]?
-    }
-
-    private struct Entry: Decodable {
-        let source: String?
-        let type: String?
-    }
-
-    private struct StreamEntry: Decodable {
-        let title: String?
-        let ytId: String?
     }
 }

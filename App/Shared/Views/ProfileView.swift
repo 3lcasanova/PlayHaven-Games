@@ -114,12 +114,12 @@ struct ProfileView: View {
                         .posterButtonStyle()
 
                         NavigationLink {
-                            TorrentSettingsView()
+                            AboutCreditsView()
                         } label: {
                             SettingsLinkRow(
-                                title: "Torrent settings",
-                                detail: "Cache size, uploading and privacy",
-                                symbol: "arrow.down.circle"
+                                title: "About & Credits",
+                                detail: "Version, TMDB and TheTVDB attribution",
+                                symbol: "info.circle"
                             )
                         }
                         .posterButtonStyle()

@@ -91,9 +91,6 @@ struct PlayerScreen: View {
 
             HStack(alignment: .bottom, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
-                    if let url = item.streamURL, let parsed = TorrentResourceLoader.parse(url) {
-                        TorrentPlaybackStatus(hash: parsed.0)
-                    }
                     #if !os(tvOS)
                     NihonSubStatusPill(itemID: item.id)
                     #endif
@@ -202,15 +199,8 @@ struct AVPlayerControllerView: UIViewControllerRepresentable {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
 
         let playerItem: AVPlayerItem
-        if url.scheme == TorrentResourceLoader.scheme {
-            // Torrent: AVPlayer reads byte ranges through CasaPlay's resource loader.
-            let asset = AVURLAsset(url: url)
-            let loader = TorrentResourceLoader()
-            asset.resourceLoader.setDelegate(loader, queue: loader.queue)
-            context.coordinator.torrentLoader = loader  // the asset only keeps a weak reference
-            playerItem = AVPlayerItem(asset: asset)
-        } else if let headers = streamHeaders, !headers.isEmpty {
-            // Stremio proxyHeaders: inject via AVURLAsset HTTP options (undocumented key).
+        if let headers = streamHeaders, !headers.isEmpty {
+            // Stream headers: inject via AVURLAsset HTTP options (undocumented key).
             var options: [String: Any] = [:]
             options["AVURLAssetHTTPHeaderFieldsKey"] = headers
             let asset = AVURLAsset(url: url, options: options)
@@ -267,7 +257,7 @@ struct AVPlayerControllerView: UIViewControllerRepresentable {
             coordinator.tick(time)
         }
         coordinator.attach(player: player, tokens: [progressToken, subtitleToken])
-        coordinator.watchForFailure(of: playerItem, in: controller, isTorrent: url.scheme == TorrentResourceLoader.scheme)
+        coordinator.watchForFailure(of: playerItem, in: controller)
 
         player.play()
         return controller
@@ -316,7 +306,6 @@ struct AVPlayerControllerView: UIViewControllerRepresentable {
     final class Coordinator {
         var onProgress: (TimeInterval) -> Void
         let overlay = SubtitleOverlayModel()
-        var torrentLoader: TorrentResourceLoader?
         private var player: AVPlayer?
         private var tokens: [Any] = []
 
@@ -333,21 +322,14 @@ struct AVPlayerControllerView: UIViewControllerRepresentable {
         private var failureObserver: NSObjectProtocol?
         private var didReportFailure = false
 
-        /// Says why playback stopped. Without this a stream that can't be opened, or a torrent
-        /// that stops sending data, just left a black screen.
-        func watchForFailure(of item: AVPlayerItem, in controller: AVPlayerViewController, isTorrent: Bool) {
+        /// Says why playback stopped. Without this a stream that can't be opened just left a black screen.
+        func watchForFailure(of item: AVPlayerItem, in controller: AVPlayerViewController) {
             let report: (Error?) -> Void = { [weak self, weak controller] error in
                 DispatchQueue.main.async {
                     guard let self, let controller, !self.didReportFailure else { return }
                     self.didReportFailure = true
-                    // For a torrent the engine knows the real reason; AVPlayer only reports
-                    // "The operation could not be completed".
-                    let engineReason = self.torrentLoader?.lastFailureMessage
-                    let reason = engineReason ?? (error as NSError?)?.localizedDescription ?? "The stream could not be opened."
-                    let hint = engineReason != nil ? ""
-                        : isTorrent
-                        ? "\n\nThe torrent may have no reachable peers or sources right now, or the file may be in a format Apple's player can't read."
-                        : "\n\nThe link may have expired, or the file may be in a format Apple's player can't read."
+                    let reason = (error as NSError?)?.localizedDescription ?? "The stream could not be opened."
+                    let hint = "\n\nThe link may have expired, or the file may be in a format Apple's player can't read."
                     let alert = UIAlertController(title: "Can't play this", message: reason + hint, preferredStyle: .alert)
                     alert.addAction(UIAlertAction(title: "OK", style: .default))
                     controller.present(alert, animated: true)
@@ -382,8 +364,6 @@ struct AVPlayerControllerView: UIViewControllerRepresentable {
                 player.removeTimeObserver(token)
             }
             player.pause()
-            torrentLoader?.cancelAll()
-            torrentLoader = nil
             statusObservation?.invalidate()
             statusObservation = nil
             if let failureObserver { NotificationCenter.default.removeObserver(failureObserver) }

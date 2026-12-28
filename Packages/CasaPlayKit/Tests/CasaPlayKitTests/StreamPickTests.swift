@@ -2,7 +2,7 @@ import XCTest
 @testable import CasaPlayKit
 
 final class StreamPickTests: XCTestCase {
-    private func candidate(_ provider: String = "comet", url: String, label: String = "4K HDR\n👥 120",
+    private func candidate(_ provider: String = "plex", url: String, label: String = "4K HDR\n👥 120",
                            filename: String? = nil) -> StreamCandidate {
         StreamCandidate(id: "\(provider)#0", providerID: provider, providerName: provider, providerRole: .primary,
                         providerPriority: 0, location: .http(URL(string: url)!, headers: [:]), label: label,
@@ -36,7 +36,7 @@ final class StreamPickTests: XCTestCase {
         XCTAssertEqual(pick.score(candidate(url: "https://a.example/2", label: "4K HDR Atmos\n👥 4,331")), 1)
     }
 
-    func testAnotherAddonOrAnotherStreamIsNotAMatch() throws {
+    func testAnotherServerOrAnotherStreamIsNotAMatch() throws {
         let pick = try XCTUnwrap(StreamPick(key: "tt1", candidate: candidate(url: "https://a.example/1", label: "4K HDR")))
         XCTAssertEqual(pick.score(candidate("other", url: "https://a.example/1", label: "4K HDR")), 0)
         XCTAssertEqual(pick.score(candidate(url: "https://a.example/9", label: "1080p")), 0)
@@ -50,12 +50,5 @@ final class StreamPickTests: XCTestCase {
         let first = candidate(url: "https://a.example/one", label: "4K HDR")
         let second = candidate(url: "https://a.example/two", label: "4K HDR")
         XCTAssertEqual(pick.bestMatch(in: [first, second])?.location, first.location)
-    }
-
-    func testATorrentCannotBeStartedByItself() {
-        let torrent = StreamCandidate(id: "t#0", providerID: "t", providerName: "T", providerRole: .backup, providerPriority: 0,
-                                      location: .torrentFile(URL(string: "https://a.example/f.torrent")!), label: "x",
-                                      filename: nil, advertised: AdvertisedQuality(), fetchedAt: Date())
-        XCTAssertNil(StreamPick(key: "tt1", candidate: torrent))
     }
 }

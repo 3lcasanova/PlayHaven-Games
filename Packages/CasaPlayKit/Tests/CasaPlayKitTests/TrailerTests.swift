@@ -39,29 +39,4 @@ final class TrailerTests: XCTestCase {
         XCTAssertNil(Trailer(youTubeID: "dQw4w9WgXc\""))
         XCTAssertNil(Trailer(youTubeID: "tooShort"))
     }
-
-    // MARK: - Cinemeta
-
-    func testCinemetaTrailersAreReadFromBothLists() async throws {
-        let transport = FakeTransport()
-        transport.routes["/meta/movie/tt0111161.json"] = HTTPResponse(status: 200, body: Data("""
-        {"meta": {
-          "trailers": [{"source": "trailer0001", "type": "Trailer"}, {"source": "clip0000001", "type": "Clip"}],
-          "trailerStreams": [{"title": "Main", "ytId": "trailer0001"}, {"title": "Second", "ytId": "trailer0002"}]
-        }}
-        """.utf8))
-        let trailers = try await CinemetaTrailers(transport: transport).trailers(imdbID: "tt0111161", isSeries: false)
-        XCTAssertEqual(trailers.map(\.youTubeID), ["trailer0001", "trailer0002"])
-    }
-
-    func testCinemetaAsksForSeriesAndRefusesABadID() async throws {
-        let transport = FakeTransport()
-        transport.routes["/meta/series/tt0903747.json"] = HTTPResponse(status: 200, body: Data(#"{"meta": {}}"#.utf8))
-        let client = CinemetaTrailers(transport: transport)
-        let none = try await client.trailers(imdbID: "tt0903747", isSeries: true)
-        XCTAssertTrue(none.isEmpty)
-        let refused = try await client.trailers(imdbID: "../etc", isSeries: false)
-        XCTAssertTrue(refused.isEmpty)
-        XCTAssertEqual(transport.sent.count, 1)
-    }
 }

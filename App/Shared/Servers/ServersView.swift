@@ -98,7 +98,7 @@ struct ServersView: View {
 
 // MARK: - Server row
 
-private struct ServerRow: View {
+struct ServerRow: View {
     let server: ServerConfig
     @Environment(ServerCenter.self) private var center
     @State private var showConfirmDelete = false
@@ -172,7 +172,7 @@ private struct ServerRow: View {
 
 // MARK: - Add server sheet
 
-private struct AddServerSheet: View {
+struct AddServerSheet: View {
     @Environment(ServerCenter.self) private var center
     @Environment(\.dismiss) private var dismiss
 

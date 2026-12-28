@@ -41,11 +41,7 @@ enum TrailerFinder {
                 video = try? await tmdb.trailer(movieID: movieID)
             }
         }
-        if let video { return .youTube(key: video.key) }
-        // No TMDB key, or TMDB lists none: Cinemeta, which needs no key, knows titles by their IMDb ID.
-        guard let imdb = item.imdbID, !imdb.isEmpty else { return nil }
-        let listed = (try? await CinemetaTrailers().trailers(imdbID: imdb, isSeries: isShow)) ?? []
-        return listed.first.map { .youTube(key: $0.youTubeID) }
+        return video.map { .youTube(key: $0.key) }
         #endif
     }
 

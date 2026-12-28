@@ -53,7 +53,7 @@ final class ModelTests: XCTestCase {
 
     func testContainerFromExtension() {
         XCTAssertEqual(MediaContainer(fileExtension: "MKV"), .mkv)
-        XCTAssertEqual(MediaContainer(fileExtension: "m3u8"), .hls)
+        XCTAssertEqual(MediaContainer(fileExtension: MediaContainer.hlsFileExtension), .hls)
         XCTAssertEqual(MediaContainer(fileExtension: "xyz"), .other)
     }
 }

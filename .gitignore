@@ -24,3 +24,14 @@ Config/Secrets.xcconfig
 companion/.bridge-token
 companion/nihonsub.log
 companion/nihonsub/
+
+# Android build artifacts & local signing
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore
+*.aab
+*.apk

@@ -801,3 +801,37 @@ private extension QualityMode {
         }
     }
 }
+
+// MARK: - Badge style modifier
+
+enum BadgeStyle { case neutral, accent, warning, error, info }
+extension View {
+    func badgeStyle(_ style: BadgeStyle) -> some View {
+        self
+            .font(.casa(10, weight: .semibold))
+            .foregroundStyle(style.foreground)
+            .padding(.horizontal, Metrics.s(6))
+            .padding(.vertical, Metrics.s(2))
+            .background(style.background, in: Capsule())
+    }
+}
+private extension BadgeStyle {
+    var foreground: Color {
+        switch self {
+        case .neutral: Theme.textSecondary
+        case .accent: Theme.accent
+        case .warning: Color.orange
+        case .error: Color.red
+        case .info: Color.blue
+        }
+    }
+    var background: Color {
+        switch self {
+        case .neutral: Theme.surfaceStrong
+        case .accent: Theme.accent.opacity(0.15)
+        case .warning: Color.orange.opacity(0.15)
+        case .error: Color.red.opacity(0.15)
+        case .info: Color.blue.opacity(0.15)
+        }
+    }
+}

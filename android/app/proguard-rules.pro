@@ -1,0 +1,2 @@
+-keep class com.casanova.playhaven.model.** { *; }
+-dontwarn kotlin.annotations.**
